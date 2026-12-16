@@ -574,34 +574,16 @@
           </div>
         </div>
 
-        <!-- Horizontal Swipeable Day Slider -->
-        <div class="reveal mt-8 flex items-center gap-2">
-          <button
-            id="day-prev-btn"
-            type="button"
-            aria-label="Geser hari ke kiri"
-            class="hidden sm:inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-800 hover:text-white"
-          >
-            <i data-lucide="chevron-left" class="h-4 w-4"></i>
-          </button>
-
+        <!-- Horizontal Swipeable Day Tabs (Clean Row on Desktop, Swipeable on Mobile) -->
+        <div class="reveal mt-8">
           <div
             id="day-tabs"
             role="tablist"
             aria-label="Pilih hari kunjungan"
-            class="no-scrollbar flex flex-1 items-center gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth py-1"
+            class="no-scrollbar flex items-center gap-2.5 overflow-x-auto snap-x snap-mandatory scroll-smooth py-1"
           >
             <!-- Populated by JS -->
           </div>
-
-          <button
-            id="day-next-btn"
-            type="button"
-            aria-label="Geser hari ke kanan"
-            class="hidden sm:inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-zinc-800 bg-zinc-900 text-zinc-300 transition-colors hover:border-zinc-700 hover:bg-zinc-800 hover:text-white"
-          >
-            <i data-lucide="chevron-right" class="h-4 w-4"></i>
-          </button>
         </div>
 
         <!-- Selected Day Panel -->
@@ -1381,21 +1363,6 @@
         btn.classList.toggle("cursor-not-allowed", disabled);
       }
 
-      function updateDaySliderArrows() {
-        const container = document.getElementById("day-tabs");
-        const prevBtn = document.getElementById("day-prev-btn");
-        const nextBtn = document.getElementById("day-next-btn");
-        if (!container || !prevBtn || !nextBtn) return;
-        const maxScroll = Math.max(0, container.scrollWidth - container.clientWidth);
-        if (maxScroll <= 2) {
-          setArrowDisabled(prevBtn, true);
-          setArrowDisabled(nextBtn, true);
-          return;
-        }
-        setArrowDisabled(prevBtn, container.scrollLeft <= 2);
-        setArrowDisabled(nextBtn, container.scrollLeft >= maxScroll - 2);
-      }
-
       function centerActiveDayTab(smooth) {
         const container = document.getElementById("day-tabs");
         if (!container) return;
@@ -1403,7 +1370,6 @@
         if (!activeBtn) return;
         const targetLeft = activeBtn.offsetLeft - (container.clientWidth / 2) + (activeBtn.clientWidth / 2);
         container.scrollTo({ left: Math.max(0, targetLeft), behavior: smooth ? "smooth" : "auto" });
-        setTimeout(updateDaySliderArrows, smooth ? 260 : 20);
       }
 
       function renderSchedule(centerTab) {
@@ -1846,24 +1812,10 @@
           });
         }
 
-        // Day Slider Controls & Tabs
+        // Day Tabs (Swipeable on Mobile, Full Row on Desktop)
         const dayTabs = document.getElementById("day-tabs");
-        const dayPrevBtn = document.getElementById("day-prev-btn");
-        const dayNextBtn = document.getElementById("day-next-btn");
-
-        if (dayPrevBtn && dayTabs) {
-          dayPrevBtn.addEventListener("click", () => {
-            dayTabs.scrollBy({ left: -220, behavior: "smooth" });
-          });
-        }
-        if (dayNextBtn && dayTabs) {
-          dayNextBtn.addEventListener("click", () => {
-            dayTabs.scrollBy({ left: 220, behavior: "smooth" });
-          });
-        }
 
         if (dayTabs) {
-          dayTabs.addEventListener("scroll", updateDaySliderArrows, { passive: true });
           dayTabs.addEventListener("click", (e) => {
             const btn = e.target.closest(".day-tab-btn");
             if (!btn) return;
@@ -2059,7 +2011,6 @@
         window.addEventListener("resize", () => {
           if (resizeTimer) clearTimeout(resizeTimer);
           resizeTimer = setTimeout(() => {
-            updateDaySliderArrows();
             updateReviewSliderArrows();
             handleScrollUI();
           }, 120);
